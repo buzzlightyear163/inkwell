@@ -107,6 +107,7 @@ export function checkInkAddress(input: string): AddrCheck {
   const lower = v.slice(2) === v.slice(2).toLowerCase()
   const upper = v.slice(2) === v.slice(2).toUpperCase()
   const cs = toChecksum(v)
-  if (!lower && !upper && cs !== v) return { ok: false, reason: 'The capital letters do not match the checksum. Copy the address again from your wallet.' }
+  if (!lower && !upper && cs !== v)
+    return { ok: false, reason: 'The capital letters do not match the checksum. Copy the address again from your wallet.' }
   return { ok: true, checksummed: cs }
 }

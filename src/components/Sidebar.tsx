@@ -59,7 +59,11 @@ export function Sidebar() {
           {open ? 'Close' : 'Menu'}
         </button>
       </header>
-      <aside id="sidebar" className={'sidebar' + (open ? ' is-open' : '')} onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}>
+      <aside
+        id="sidebar"
+        className={'sidebar' + (open ? ' is-open' : '')}
+        onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}
+      >
         <a {...linkProps('/')} className="sidebar-home" aria-label="INKWELL home">
           <Wordmark size={30} />
         </a>

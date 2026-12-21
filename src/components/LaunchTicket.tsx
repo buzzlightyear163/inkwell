@@ -76,11 +76,7 @@ export function LaunchTicket() {
             <span className="field-label">Ticker</span>
             <span className="input-prefix">
               <span>$</span>
-              <input
-                value={d.ticker}
-                placeholder="INKCAT"
-                onChange={(e) => setDraft({ ticker: cleanTicker(e.target.value) })}
-              />
+              <input value={d.ticker} placeholder="INKCAT" onChange={(e) => setDraft({ ticker: cleanTicker(e.target.value) })} />
             </span>
           </label>
         </div>
@@ -128,9 +124,7 @@ export function LaunchTicket() {
       <div className="ticket-estimate" aria-live="polite">
         <div className="est-main">
           <span className="est-label">Estimated bag</span>
-          <span className="est-value">
-            {run && d.openSol > 0 ? `${compact(run.tokens, 1)} $${t}` : 'No opening buy'}
-          </span>
+          <span className="est-value">{run && d.openSol > 0 ? `${compact(run.tokens, 1)} $${t}` : 'No opening buy'}</span>
         </div>
         <div className="est-sub">
           {run && d.openSol > 0 ? (

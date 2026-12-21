@@ -43,9 +43,7 @@ export function StatusStrip() {
       </div>
       <div className="strip-cell">
         <span className="strip-label">New Ink pools</span>
-        <span className="strip-value tnum">
-          {board.data ? board.data.newLastHour + (board.data.newCapped ? '+' : '') : '…'}
-        </span>
+        <span className="strip-value tnum">{board.data ? board.data.newLastHour + (board.data.newCapped ? '+' : '') : '…'}</span>
         <span className="strip-sub">last hour</span>
       </div>
     </section>
@@ -66,7 +64,7 @@ export function tone(n: number | null | undefined) {
 export function BlockReadout() {
   const ink = useInk().data
   return (
-    <div className="readout look-only-abyss" aria-hidden="true">
+    <div className="readout" aria-hidden="true">
       <span className="readout-label">Ink is at block</span>
       <span className="readout-digits">{ink ? num(ink.block) : '00,000,000'}</span>
     </div>

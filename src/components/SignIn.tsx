@@ -72,8 +72,8 @@ export function SignInModal() {
           </button>
         </div>
         <p className="modal-lead">
-          Your wallet will show a short sign-in text. Signing it proves the address is yours. It is not a transaction: it costs
-          nothing and moves no funds.
+          Your wallet will show a short sign-in text. Signing it proves the address is yours. It is not a transaction: it costs nothing and
+          moves no funds.
         </p>
         <div className="wallet-list">
           {WALLETS.map((w) => {

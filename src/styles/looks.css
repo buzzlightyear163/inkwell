@@ -1,76 +1,22 @@
-/* ------------------------------------------------------------------ */
-/* Three design directions. Same layout, different material.           */
-/* A  Iron gall : blue-black ink on cool blotting paper, ink-trap type  */
-/* B  Abyss     : deep-water violet night, instrument readouts          */
-/* C  Ledger    : ruled ledger paper, printed serif, square corners     */
-/* ------------------------------------------------------------------ */
-
-:root,
-[data-look='iron'] {
-  --bg: #e8ebf1;
-  --surface: #f7f8fb;
-  --surface-2: #eef1f6;
-  --line: #ccd1dc;
-  --line-strong: #131a31;
-  --text: #131a31;
-  --text-2: #4a516a;
-  --text-3: #737a92;
-  --accent: #5a2be6;
-  --accent-hover: #4a1fd0;
-  --accent-ink: #ffffff;
-  --accent-soft: #e2dbfb;
-  --accent-text: #4a1fd0;
-  --up: #0d7a55;
-  --down: #be2f49;
-  --focus: #5a2be6;
-
-  --side-bg: #131a31;
-  --side-text: #e8ebf1;
-  --side-text-2: #969db6;
-  --side-line: rgba(232, 235, 241, 0.12);
-  --side-active: rgba(232, 235, 241, 0.09);
-  --side-accent: #b6a3ff;
-  --side-btn-bg: #e8ebf1;
-  --side-btn-text: #131a31;
-
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --display-settings: 'wdth' 75, 'opsz' 96;
-  --display-weight: 780;
-  --display-tracking: -0.018em;
-  --display-leading: 0.9;
-  --display-size: clamp(48px, 7.4vw, 112px);
-  --h2-settings: 'wdth' 80, 'opsz' 48;
-  --h2-weight: 720;
-  --body-settings: 'opsz' 14;
-
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 7px;
-  --r-pill: 999px;
-  --card-border: 1px solid var(--line);
-  --card-shadow: 0 1px 0 rgba(19, 26, 49, 0.04);
-  --rule: 1px solid var(--line);
-  --hero-bg: none;
-}
-
-[data-look='abyss'] {
+/* INKWELL design tokens: deep-water violet night, instrument readouts */
+:root {
   --bg: #0b0918;
   --surface: #13102a;
   --surface-2: #1a1635;
+  --surface-3: #221d42;
   --line: #2a2550;
   --line-strong: #ece9f8;
   --text: #ece9f8;
   --text-2: #a39ec6;
-  --text-3: #716c97;
+  --text-3: #767199;
   --accent: #8f6bff;
   --accent-hover: #a487ff;
   --accent-ink: #0b0918;
-  --accent-soft: rgba(143, 107, 255, 0.16);
+  --accent-soft: rgba(143, 107, 255, 0.14);
   --accent-text: #b39cff;
   --up: #3ddba2;
   --down: #ff6f86;
+  --warn: #ffc56b;
   --focus: #b39cff;
 
   --side-bg: #0e0b20;
@@ -97,58 +43,12 @@
   --r-lg: 18px;
   --r-md: 12px;
   --r-sm: 8px;
+  --r-pill: 999px;
   --card-border: 1px solid var(--line);
   --card-shadow: 0 0 0 1px rgba(143, 107, 255, 0.04), 0 24px 60px -30px rgba(0, 0, 0, 0.8);
   --rule: 1px solid var(--line);
-  --hero-bg: radial-gradient(900px 520px at 78% -10%, rgba(143, 107, 255, 0.22), transparent 62%),
+  --hero-bg:
+    radial-gradient(900px 520px at 78% -10%, rgba(143, 107, 255, 0.22), transparent 62%),
     radial-gradient(700px 400px at 10% 120%, rgba(61, 219, 162, 0.06), transparent 60%);
-}
-
-[data-look='ledger'] {
-  --bg: #e3e9e2;
-  --surface: #f1f4f0;
-  --surface-2: #e8ede7;
-  --line: #b6c1b8;
-  --line-strong: #0e1512;
-  --text: #0e1512;
-  --text-2: #435047;
-  --text-3: #6b786f;
-  --accent: #4b23d6;
-  --accent-hover: #3c18bb;
-  --accent-ink: #ffffff;
-  --accent-soft: #d9d3f3;
-  --accent-text: #3c18bb;
-  --up: #0f6d47;
-  --down: #ae2639;
-  --focus: #4b23d6;
-
-  --side-bg: #f1f4f0;
-  --side-text: #0e1512;
-  --side-text-2: #5c685f;
-  --side-line: #b6c1b8;
-  --side-active: #e0e7de;
-  --side-accent: #4b23d6;
-  --side-btn-bg: #0e1512;
-  --side-btn-text: #f1f4f0;
-
-  --font-display: 'Newsreader Variable', Georgia, serif;
-  --font-body: 'Public Sans Variable', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --display-settings: 'opsz' 72;
-  --display-weight: 560;
-  --display-tracking: -0.022em;
-  --display-leading: 0.98;
-  --display-size: clamp(46px, 6.4vw, 96px);
-  --h2-settings: 'opsz' 36;
-  --h2-weight: 600;
-  --body-settings: normal;
-
-  --r-lg: 2px;
-  --r-md: 2px;
-  --r-sm: 2px;
-  --r-pill: 2px;
-  --card-border: 1px solid var(--line-strong);
-  --card-shadow: 4px 4px 0 rgba(14, 21, 18, 0.9);
-  --rule: 1px solid var(--line);
-  --hero-bg: none;
+  color-scheme: dark;
 }

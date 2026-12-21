@@ -71,9 +71,7 @@ export type Prices = { sol: number; eth: number; sol24: number | null; eth24: nu
 
 async function fetchPrices(): Promise<Prices> {
   try {
-    const j = await getJSON(
-      'https://api.coingecko.com/api/v3/simple/price?ids=solana,ethereum&vs_currencies=usd&include_24hr_change=true',
-    )
+    const j = await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=solana,ethereum&vs_currencies=usd&include_24hr_change=true')
     return {
       sol: j.solana.usd,
       eth: j.ethereum.usd,
@@ -186,14 +184,56 @@ const DEX_NAMES: Record<string, string> = {
 
 // Majors, stables and tokenized stocks are not memecoins: keep them off the board
 const MAJORS = new Set([
-  'WETH', 'ETH', 'USDC', 'USDC.E', 'USDT', 'USDT0', 'USD₮0', 'USDG', 'USDE', 'SUSDE', 'DAI', 'GHO', 'FRAX', 'CRVUSD',
-  'KBTC', 'WBTC', 'CBBTC', 'LBTC', 'SOLVBTC', 'TBTC', 'UBTC', 'WSTETH', 'WEETH', 'RETH', 'EZETH', 'CBETH', 'STETH',
-  'INK', 'KRAKEN', 'SOL', 'WSOL', 'USDS', 'PYUSD', 'EURC', 'XAUT', 'PAXG', 'USDX', 'FBTC', 'KUSD', 'ENA', 'AAVE',
-  'UNI', 'LINK', 'OP', 'VELO',
+  'WETH',
+  'ETH',
+  'USDC',
+  'USDC.E',
+  'USDT',
+  'USDT0',
+  'USD₮0',
+  'USDG',
+  'USDE',
+  'SUSDE',
+  'DAI',
+  'GHO',
+  'FRAX',
+  'CRVUSD',
+  'KBTC',
+  'WBTC',
+  'CBBTC',
+  'LBTC',
+  'SOLVBTC',
+  'TBTC',
+  'UBTC',
+  'WSTETH',
+  'WEETH',
+  'RETH',
+  'EZETH',
+  'CBETH',
+  'STETH',
+  'INK',
+  'KRAKEN',
+  'SOL',
+  'WSOL',
+  'USDS',
+  'PYUSD',
+  'EURC',
+  'XAUT',
+  'PAXG',
+  'USDX',
+  'FBTC',
+  'KUSD',
+  'ENA',
+  'AAVE',
+  'UNI',
+  'LINK',
+  'OP',
+  'VELO',
 ])
 
 function isMeme(symbol: string, mcap: number | null): boolean {
-  const s = symbol.replace(/^\$+/, '')
+  const s = symbol.replace(/^\$+/, '').trim()
+  if (!s || s === '?' || /^\[.*\]$/.test(s)) return false
   if (MAJORS.has(s.toUpperCase())) return false
   if (/^w?[A-Z]{1,6}x$/.test(s)) return false // xStocks (wSPYx, TSLAx …)
   if (mcap != null && mcap > 80_000_000) return false
@@ -211,7 +251,10 @@ function parsePools(j: any): Coin[] {
     if (!bt) continue
     const dexId: string = p.relationships?.dex?.data?.id || ''
     const dexAttr = inc.get(dexId)?.attributes
-    const quoteName = String(a.name || '').split(' / ')[1]?.split(' ')[0] || ''
+    const quoteName =
+      String(a.name || '')
+        .split(' / ')[1]
+        ?.split(' ')[0] || ''
     const img: string | null = bt.image_url && !String(bt.image_url).includes('missing') ? bt.image_url : null
     const mcap = a.market_cap_usd != null ? Number(a.market_cap_usd) : a.fdv_usd != null ? Number(a.fdv_usd) : null
     const tx = a.transactions?.h24 || {}
@@ -234,7 +277,10 @@ function parsePools(j: any): Coin[] {
       ch24: a.price_change_percentage?.h24 != null ? Number(a.price_change_percentage.h24) : null,
       created: Date.parse(a.pool_created_at),
       priceUsd: Number(a.base_token_price_usd || 0),
-      priceEth: quoteName === 'WETH' ? Number(a.base_token_price_quote_token || 0) || null : Number(a.base_token_price_native_currency || 0) || null,
+      priceEth:
+        quoteName === 'WETH'
+          ? Number(a.base_token_price_quote_token || 0) || null
+          : Number(a.base_token_price_native_currency || 0) || null,
       buys24: Number(tx.buys || 0),
       sells24: Number(tx.sells || 0),
     })
@@ -288,9 +334,7 @@ async function fetchBoard(): Promise<Board> {
   const freshAll = parsePools(n)
   const fresh = dedupe(freshAll.filter((c) => isMeme(c.symbol, c.mcap))).sort((a, b) => b.created - a.created)
   const trending = dedupe(parsePools(t).filter((c) => isMeme(c.symbol, c.mcap)))
-  const top = dedupe([...parsePools(v1), ...parsePools(v2)].filter((c) => isMeme(c.symbol, c.mcap))).sort(
-    (a, b) => b.vol24 - a.vol24,
-  )
+  const top = dedupe([...parsePools(v1), ...parsePools(v2)].filter((c) => isMeme(c.symbol, c.mcap))).sort((a, b) => b.vol24 - a.vol24)
   const hourAgo = Date.now() - 3600_000
   const newLastHour = freshAll.filter((c) => c.created >= hourAgo).length
   const newCapped = freshAll.length > 0 && freshAll.every((c) => c.created >= hourAgo)

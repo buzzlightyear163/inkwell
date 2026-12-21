@@ -65,5 +65,8 @@ export function useDraft(): Draft {
 }
 
 export function cleanTicker(v: string) {
-  return v.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 10)
+  return v
+    .replace(/[^a-z0-9]/gi, '')
+    .toUpperCase()
+    .slice(0, 10)
 }

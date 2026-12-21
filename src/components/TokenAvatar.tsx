@@ -8,7 +8,11 @@ function hue(s: string) {
 
 export function TokenAvatar({ src, symbol, seed, size = 32 }: { src?: string | null; symbol: string; seed: string; size?: number }) {
   const [failed, setFailed] = useState(false)
-  const letters = symbol.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?'
+  const letters =
+    symbol
+      .replace(/[^a-z0-9]/gi, '')
+      .slice(0, 2)
+      .toUpperCase() || '?'
   if (src && !failed) {
     return (
       <img
