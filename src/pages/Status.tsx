@@ -73,6 +73,7 @@ export function Status() {
   const rpc = useRpcHealth()
   const avgBlock =
     blocks.length > 1 ? (blocks[0].ts - blocks[blocks.length - 1].ts) / 1000 / (blocks[0].n - blocks[blocks.length - 1].n) : null
+  const tps = blocks.length > 1 && avgBlock ? blocks.reduce((a, x) => a + x.txs, 0) / blocks.length / avgBlock : null
   const ethPerTx = b && prices ? ((b.gasPriceGwei * 150_000) / 1e9) * prices.eth : null
 
   return (
@@ -109,6 +110,11 @@ export function Status() {
           <span className="strip-label">ETH and SOL</span>
           <span className="strip-value tnum">{prices ? price(prices.eth) : '…'}</span>
           <span className="strip-sub">{prices ? `SOL ${price(prices.sol)}, 1 SOL = ${(prices.sol / prices.eth).toFixed(5)} ETH` : ''}</span>
+        </div>
+        <div className="stat-card">
+          <span className="strip-label">Throughput</span>
+          <span className="strip-value tnum">{tps != null ? tps.toFixed(1) + ' tx/s' : '…'}</span>
+          <span className="strip-sub">over the last 10 blocks</span>
         </div>
         <div className="stat-card">
           <span className="strip-label">Ink memecoin volume, 24h</span>

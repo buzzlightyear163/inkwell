@@ -15,8 +15,16 @@ export const INK_EXPLORER = 'https://explorer.inkonchain.com'
 
 type State<T> = { data?: T; error?: string; updated?: number; loading: boolean }
 
-function createPoller<T>(fn: () => Promise<T>, ms: number) {
+function createPoller<T>(fn: () => Promise<T>, ms: number, cacheKey?: string) {
   let state: State<T> = { loading: true }
+  if (cacheKey) {
+    try {
+      const c = JSON.parse(localStorage.getItem(cacheKey) || 'null')
+      if (c && Date.now() - c.updated < 30 * 60_000) state = { data: c.data, updated: c.updated, loading: false }
+    } catch {
+      /* no cache */
+    }
+  }
   const subs = new Set<() => void>()
   let timer: ReturnType<typeof setInterval> | undefined
   let inflight = false
@@ -28,6 +36,13 @@ function createPoller<T>(fn: () => Promise<T>, ms: number) {
     try {
       const data = await fn()
       state = { data, updated: Date.now(), loading: false }
+      if (cacheKey) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ data, updated: state.updated }))
+        } catch {
+          /* storage full */
+        }
+      }
     } catch (e) {
       state = { ...state, error: e instanceof Error ? e.message : String(e), loading: false }
     } finally {
@@ -91,7 +106,7 @@ async function fetchPrices(): Promise<Prices> {
   }
 }
 
-export const pricesStore = createPoller(fetchPrices, 60_000)
+export const pricesStore = createPoller(fetchPrices, 60_000, 'inkwell.prices.v1')
 export const usePrices = () => usePoller(pricesStore)
 
 /* ----------------------------- Ink RPC ---------------------------- */
@@ -325,16 +340,20 @@ export type Board = {
 
 async function fetchBoard(): Promise<Board> {
   const inc = 'include=base_token,dex'
+  // four calls per 45 s keeps every visitor far under GeckoTerminal's public limit
+  const prev = boardStore?.get().data
   const [n, t, v1, v2] = await Promise.all([
     getJSON(`${GT}/networks/ink/new_pools?${inc}`),
-    getJSON(`${GT}/networks/ink/trending_pools?duration=1h&${inc}`),
-    getJSON(`${GT}/networks/ink/pools?sort=h24_volume_usd_desc&${inc}&page=1`),
+    getJSON(`${GT}/networks/ink/trending_pools?duration=1h&${inc}`).catch((e) => (prev ? null : Promise.reject(e))),
+    getJSON(`${GT}/networks/ink/pools?sort=h24_volume_usd_desc&${inc}&page=1`).catch((e) => (prev ? null : Promise.reject(e))),
     getJSON(`${GT}/networks/ink/pools?sort=h24_volume_usd_desc&${inc}&page=2`).catch(() => ({ data: [] })),
   ])
   const freshAll = parsePools(n)
   const fresh = dedupe(freshAll.filter((c) => isMeme(c.symbol, c.mcap))).sort((a, b) => b.created - a.created)
-  const trending = dedupe(parsePools(t).filter((c) => isMeme(c.symbol, c.mcap)))
-  const top = dedupe([...parsePools(v1), ...parsePools(v2)].filter((c) => isMeme(c.symbol, c.mcap))).sort((a, b) => b.vol24 - a.vol24)
+  const trending = t ? dedupe(parsePools(t).filter((c) => isMeme(c.symbol, c.mcap))) : prev!.trending
+  const top = v1
+    ? dedupe([...parsePools(v1), ...parsePools(v2)].filter((c) => isMeme(c.symbol, c.mcap))).sort((a, b) => b.vol24 - a.vol24)
+    : prev!.top
   const hourAgo = Date.now() - 3600_000
   const newLastHour = freshAll.filter((c) => c.created >= hourAgo).length
   const newCapped = freshAll.length > 0 && freshAll.every((c) => c.created >= hourAgo)
@@ -343,7 +362,7 @@ async function fetchBoard(): Promise<Board> {
   return { fresh, trending, top, newLastHour, newCapped, boardVol24 }
 }
 
-export const boardStore = createPoller(fetchBoard, 45_000)
+export const boardStore: ReturnType<typeof createPoller<Board>> = createPoller(fetchBoard, 45_000, 'inkwell.board.v1')
 export const useBoard = () => usePoller(boardStore)
 
 /* --------------------------- Address checks ----------------------- */

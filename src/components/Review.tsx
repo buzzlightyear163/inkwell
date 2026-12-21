@@ -262,7 +262,7 @@ export function ReviewModal() {
           </button>
         </div>
         <p className="review-fine">
-          Saved launches wait in Your launches, ready to sign. Prices are live at{' '}
+          Saved launches and buys wait in Your launches, ready to sign. Prices are live at{' '}
           {prices ? `SOL ${usd(prices.sol)}, ETH ${usd(prices.eth)}` : '…'}
           {ink ? `, Ink gas ${num(ink.gasPriceGwei, 4)} gwei` : ''}.
         </p>
