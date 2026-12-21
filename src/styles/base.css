@@ -384,6 +384,7 @@ p {
 }
 
 .readout {
+  display: inline-flex;
   flex-direction: column;
   gap: 4px;
   align-self: flex-start;

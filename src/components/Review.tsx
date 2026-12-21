@@ -39,6 +39,7 @@ export const VENUES = {
 } as const
 
 function sol4(n: number) {
+  if (n > 0 && n < 0.0001) return '<0.0001 SOL'
   return n.toLocaleString('en-US', { maximumFractionDigits: 4, minimumFractionDigits: n > 0 && n < 0.01 ? 4 : 2 }) + ' SOL'
 }
 

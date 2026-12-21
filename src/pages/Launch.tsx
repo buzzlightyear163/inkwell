@@ -252,11 +252,11 @@ export function Launch() {
             </div>
             <div>
               <dt>Entry market cap</dt>
-              <dd className="tnum">{run && prices ? usd(run.startMcapEth * prices.eth) : '…'}</dd>
+              <dd className="tnum">{run && prices ? usd(run.startMcapEth * prices.eth, { digits: 2 }) : '…'}</dd>
             </div>
             <div>
               <dt>Market cap after your buy</dt>
-              <dd className="tnum">{run ? usd(run.mcapAfterUsd) : '…'}</dd>
+              <dd className="tnum">{run ? usd(run.mcapAfterUsd, { digits: 2 }) : '…'}</dd>
             </div>
             <div>
               <dt>Average price per token</dt>
