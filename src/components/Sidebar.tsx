@@ -5,6 +5,8 @@ import { useSession } from '../lib/wallet'
 import { short } from '../lib/format'
 import { CONFIG } from '../config'
 import { openSignIn } from './SignIn'
+import { useOwn } from '../lib/own'
+import { usd as fmtUsd } from '../lib/format'
 
 type Item = { to: string; label: string; icon: string }
 
@@ -37,6 +39,7 @@ export function Sidebar() {
   const session = useSession()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const own = useOwn()
 
   const copy = async () => {
     if (!CONFIG.ca) return
@@ -90,8 +93,21 @@ export function Sidebar() {
         <div className="sidebar-foot">
           <button className="ca-chip" onClick={copy} disabled={!CONFIG.ca} title={CONFIG.ca ? 'Copy contract address' : undefined}>
             <span className="ca-ticker">${CONFIG.ticker}</span>
-            <span className="ca-addr">{CONFIG.ca ? (copied ? 'Copied' : short(CONFIG.ca, 4, 4)) : 'on pump.fun'}</span>
+            <span className="ca-addr">
+              {CONFIG.ca ? (copied ? 'Copied' : own?.mcap != null ? fmtUsd(own.mcap) + ' mc' : short(CONFIG.ca, 4, 4)) : 'on pump.fun'}
+            </span>
           </button>
+          {CONFIG.x && (
+            <a className="side-x" href={CONFIG.x} target="_blank" rel="noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"
+                />
+              </svg>
+              {CONFIG.x.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, '@')}
+            </a>
+          )}
           {session ? (
             <a {...linkProps('/launches')} className="btn btn-ghost btn-block session-btn">
               <span className="dot dot-live" aria-hidden="true" />

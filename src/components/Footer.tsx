@@ -16,7 +16,7 @@ export function Footer() {
         <a href="https://explorer.inkonchain.com" target="_blank" rel="noreferrer">
           Ink explorer
         </a>
-        {CONFIG.x && CONFIG.x !== 'https://x.com/' && (
+        {CONFIG.x && (
           <a href={CONFIG.x} target="_blank" rel="noreferrer">
             X
           </a>

@@ -65,6 +65,15 @@ export function CoinSheet() {
           </button>
         </div>
 
+        <div className="sheet-chart">
+          <iframe
+            key={c.pool}
+            title={`${c.symbol} chart`}
+            src={`https://dexscreener.com/ink/${c.pool}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=dark&theme=dark&chartStyle=1&chartType=usd&interval=15`}
+            loading="lazy"
+          />
+        </div>
+
         <dl className="sheet-stats">
           <div>
             <dt>Market cap</dt>

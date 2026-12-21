@@ -28,13 +28,17 @@ function createPoller<T>(fn: () => Promise<T>, ms: number, cacheKey?: string) {
   const subs = new Set<() => void>()
   let timer: ReturnType<typeof setInterval> | undefined
   let inflight = false
+  let fails = 0
+  let notBefore = 0
   const emit = () => subs.forEach((f) => f())
   async function tick(force = false) {
     if (inflight) return
     if (!force && typeof document !== 'undefined' && document.hidden && state.data) return
+    if (!force && Date.now() < notBefore) return
     inflight = true
     try {
       const data = await fn()
+      fails = 0
       state = { data, updated: Date.now(), loading: false }
       if (cacheKey) {
         try {
@@ -44,6 +48,9 @@ function createPoller<T>(fn: () => Promise<T>, ms: number, cacheKey?: string) {
         }
       }
     } catch (e) {
+      // back off on rate limits and outages: 2x, 4x, 8x the interval, capped at 5 minutes
+      fails++
+      notBefore = Date.now() + Math.min(ms * 2 ** fails, 300_000)
       state = { ...state, error: e instanceof Error ? e.message : String(e), loading: false }
     } finally {
       inflight = false
@@ -73,6 +80,7 @@ function createPoller<T>(fn: () => Promise<T>, ms: number, cacheKey?: string) {
 function usePoller<T>(p: ReturnType<typeof createPoller<T>>): State<T> {
   return useSyncExternalStore(p.subscribe, p.get, p.get)
 }
+export { createPoller, usePoller }
 
 async function getJSON<T = any>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, headers: { accept: 'application/json', ...(init?.headers || {}) } })
@@ -378,4 +386,84 @@ export async function inkAddressInfo(addr: string): Promise<{ isContract: boolea
     balanceEth: Number(BigInt(bal)) / 1e18,
     nonce: parseInt(nonce, 16),
   }
+}
+
+/* ------------------------------ Ink tape -------------------------- */
+/* Real buys and sells on the trending Ink pools. One pool per tick,   */
+/* rotating, so the tape costs four GeckoTerminal calls a minute.      */
+
+export type Trade = {
+  id: string
+  kind: 'buy' | 'sell'
+  usd: number
+  tokens: number
+  symbol: string
+  token: string
+  pool: string
+  image: string | null
+  tx: string
+  from: string
+  block: number
+  ts: number
+}
+
+let tapeTrades: Trade[] = []
+let tapeTurn = 0
+
+async function fetchTape(): Promise<Trade[]> {
+  const board = boardStore.get().data
+  const pools = (board?.trending ?? []).slice(0, 4)
+  if (!pools.length) return tapeTrades
+  const c = pools[tapeTurn++ % pools.length]
+  const j = await getJSON(`${GT}/networks/ink/pools/${c.pool}/trades`)
+  const fresh: Trade[] = (j.data || []).slice(0, 40).map((t: any) => {
+    const a = t.attributes
+    const buy = a.kind === 'buy'
+    return {
+      id: t.id,
+      kind: buy ? 'buy' : 'sell',
+      usd: Number(a.volume_in_usd || 0),
+      tokens: Number(buy ? a.to_token_amount : a.from_token_amount) || 0,
+      symbol: c.symbol,
+      token: c.token,
+      pool: c.pool,
+      image: c.image,
+      tx: a.tx_hash,
+      from: a.tx_from_address,
+      block: Number(a.block_number),
+      ts: Date.parse(a.block_timestamp),
+    }
+  })
+  const map = new Map(tapeTrades.map((t) => [t.id, t]))
+  for (const t of fresh) map.set(t.id, t)
+  const dayAgo = Date.now() - 6 * 3600_000
+  tapeTrades = [...map.values()]
+    .filter((t) => t.ts > dayAgo && t.usd >= 1)
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 60)
+  return tapeTrades
+}
+
+export const tapeStore = createPoller(fetchTape, 15_000)
+export const useTape = () => usePoller(tapeStore)
+
+/* ------------------------------ $INKWELL on Solana ---------------- */
+
+export type OwnToken = { priceUsd: number; mcap: number | null; ch24: number | null; vol24: number; dex: string; url: string }
+
+export function makeOwnTokenStore(ca: string) {
+  return createPoller<OwnToken | null>(async () => {
+    if (!ca) return null
+    const pairs: any[] = await getJSON(`https://api.dexscreener.com/tokens/v1/solana/${ca}`)
+    if (!pairs?.length) return null
+    const p = pairs.sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0]
+    return {
+      priceUsd: Number(p.priceUsd || 0),
+      mcap: p.marketCap ?? p.fdv ?? null,
+      ch24: p.priceChange?.h24 ?? null,
+      vol24: p.volume?.h24 ?? 0,
+      dex: p.dexId,
+      url: p.url,
+    }
+  }, 30_000)
 }

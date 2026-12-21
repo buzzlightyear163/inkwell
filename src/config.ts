@@ -2,6 +2,6 @@
 export const CONFIG = {
   ticker: 'INKWELL',
   ca: '', // $INKWELL contract address on Solana (pump.fun)
-  x: 'https://x.com/', // project X account
+  x: '', // project X account, e.g. https://x.com/inkwellfun
   pumpUrl: '', // pump.fun coin page, e.g. https://pump.fun/coin/<ca>
 }

@@ -1061,3 +1061,260 @@ a {
   font-size: 12.5px;
   letter-spacing: -0.02em;
 }
+
+/* ------------------------------ ask INKWELL ------------------------ */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+}
+.ask-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow:
+    0 0 0 4px rgba(143, 107, 255, 0.06),
+    0 16px 50px -30px rgba(143, 107, 255, 0.7);
+}
+.ask-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(143, 107, 255, 0.16);
+}
+.ask-prompt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.ask-bar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  height: 38px;
+  font-size: 15.5px;
+}
+.ask-bar input::placeholder {
+  color: var(--text-3);
+}
+.ask-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ask-chip {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.ask-chip:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text);
+}
+.ask-answer {
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: ask-in 0.18s ease-out;
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ask-title {
+  font-size: 16px;
+}
+.ask-answer p {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.ask-answer .link-btn {
+  align-self: flex-start;
+}
+.ask-coins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ask-coins button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+}
+.ask-coins li:last-child button {
+  border-bottom: 0;
+}
+.ask-coins button:hover {
+  background: var(--surface-2);
+}
+.ask-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ------------------------------ CA bar ----------------------------- */
+.ca-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--line);
+  max-width: 640px;
+  font-size: 14px;
+}
+.ca-bar-t {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.ca-bar-addr {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.ca-bar-mc {
+  margin-left: auto;
+  font-weight: 650;
+}
+.ca-bar-link {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.side-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--side-text);
+  text-decoration: none;
+  padding: 2px 4px;
+}
+
+/* ------------------------------ route band ------------------------- */
+.route-section {
+  margin-top: -12px;
+  padding: 22px 24px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: var(--card-border);
+}
+
+/* ------------------------------ tape ------------------------------- */
+.tape-sum {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 14px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.side {
+  display: inline-block;
+  min-width: 46px;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+.side-buy {
+  background: color-mix(in srgb, var(--up) 16%, transparent);
+  color: var(--up);
+}
+.side-sell {
+  background: color-mix(in srgb, var(--down) 16%, transparent);
+  color: var(--down);
+}
+.tape td:first-child,
+.tape th:first-child,
+.tape td:nth-child(2),
+.tape th:nth-child(2) {
+  text-align: left;
+}
+.tape-coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 650;
+}
+.tape-coin:disabled {
+  cursor: default;
+}
+.tape tr.is-new td {
+  animation: tape-in 1.6s ease-out;
+}
+@keyframes tape-in {
+  from {
+    background: rgba(143, 107, 255, 0.18);
+  }
+}
+
+/* ------------------------------ coin sheet chart ------------------- */
+.sheet-chart {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  height: 300px;
+  flex: none;
+}
+.sheet-chart iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-answer,
+  .tape tr.is-new td {
+    animation: none;
+  }
+}
+@media (max-width: 680px) {
+  .ask-prompt {
+    display: none;
+  }
+  .tape-sum {
+    margin-left: 0;
+  }
+  .route-section {
+    padding: 18px;
+  }
+}

@@ -10,6 +10,9 @@ import { TokenAvatar } from '../components/TokenAvatar'
 import { openReview } from '../components/Review'
 import { openCoin } from '../components/CoinSheet'
 import { CONFIG } from '../config'
+import { AskBar } from '../components/AskBar'
+import { Tape } from '../components/Tape'
+import { CaBar } from '../components/CaBar'
 
 export function Home() {
   const session = useSession()
@@ -25,6 +28,7 @@ export function Home() {
             INKWELL is a launch board for Ink, Kraken's L2, that you run from your Solana wallet. Pick a picture, a name and a ticker, set
             an opening buy, and one SOL transaction opens your coin on an Ink curve. The bag lands at your Ink address.
           </p>
+          <AskBar />
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg" {...linkProps('/launch')}>
               Launch a coin
@@ -39,12 +43,16 @@ export function Home() {
               </button>
             )}
           </div>
-          <RouteLine />
+          <CaBar />
         </div>
         <LaunchTicket />
       </section>
 
       <StatusStrip />
+
+      <section className="section route-section" aria-label="How a launch travels">
+        <RouteLine />
+      </section>
 
       <section className="section" aria-labelledby="board-title">
         <div className="section-head">
@@ -56,6 +64,8 @@ export function Home() {
         </div>
         <BoardColumns rows={6} />
       </section>
+
+      <Tape rows={12} />
 
       <QuickBuy />
 
