@@ -414,26 +414,39 @@ async function fetchTape(): Promise<Trade[]> {
   const board = boardStore.get().data
   const pools = (board?.trending ?? []).slice(0, 4)
   if (!pools.length) return tapeTrades
-  const c = pools[tapeTurn++ % pools.length]
-  const j = await getJSON(`${GT}/networks/ink/pools/${c.pool}/trades`)
-  const fresh: Trade[] = (j.data || []).slice(0, 40).map((t: any) => {
-    const a = t.attributes
-    const buy = a.kind === 'buy'
-    return {
-      id: t.id,
-      kind: buy ? 'buy' : 'sell',
-      usd: Number(a.volume_in_usd || 0),
-      tokens: Number(buy ? a.to_token_amount : a.from_token_amount) || 0,
-      symbol: c.symbol,
-      token: c.token,
-      pool: c.pool,
-      image: c.image,
-      tx: a.tx_hash,
-      from: a.tx_from_address,
-      block: Number(a.block_number),
-      ts: Date.parse(a.block_timestamp),
+  // first fill reads three pools at once, after that one pool per tick
+  const batch = tapeTrades.length ? [pools[tapeTurn++ % pools.length]] : pools.slice(0, 3)
+  const results = await Promise.all(
+    batch.map((c) =>
+      getJSON(`${GT}/networks/ink/pools/${c.pool}/trades`)
+        .then((j) => ({ c, j }))
+        .catch(() => null),
+    ),
+  )
+  if (results.every((r) => r === null)) throw new Error('Ink trades did not load')
+  const fresh: Trade[] = []
+  for (const r of results) {
+    if (!r) continue
+    const { c, j } = r
+    for (const t of (j.data || []).slice(0, 40)) {
+      const a = t.attributes
+      const buy = a.kind === 'buy'
+      fresh.push({
+        id: t.id,
+        kind: buy ? 'buy' : 'sell',
+        usd: Number(a.volume_in_usd || 0),
+        tokens: Number(buy ? a.to_token_amount : a.from_token_amount) || 0,
+        symbol: c.symbol,
+        token: c.token,
+        pool: c.pool,
+        image: c.image,
+        tx: a.tx_hash,
+        from: a.tx_from_address,
+        block: Number(a.block_number),
+        ts: Date.parse(a.block_timestamp),
+      })
     }
-  })
+  }
   const map = new Map(tapeTrades.map((t) => [t.id, t]))
   for (const t of fresh) map.set(t.id, t)
   const dayAgo = Date.now() - 6 * 3600_000

@@ -193,8 +193,9 @@ function WhyNow() {
         <article className="why-card">
           <span className="why-k tnum">{board ? usd(board.boardVol24) : '…'}</span>
           <p>
-            traded in Ink memecoins in the last 24 hours{biggest ? `, led by ${sym(biggest.symbol, 12)} at ${usd(biggest.mcap)}` : ''}. Live
-            from the board.
+            traded in Ink memecoins in the last 24 hours
+            {biggest ? `. The biggest right now is ${sym(biggest.symbol, 12)} at ${usd(biggest.mcap)} market cap` : ''}. Live from the
+            board.
           </p>
         </article>
         <article className="why-card">
