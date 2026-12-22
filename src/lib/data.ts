@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import INK_SEED from './inkSeed.json'
 
 /* ------------------------------------------------------------------ */
 /* Live sources (all public, free, called straight from the browser)  */
@@ -348,7 +349,83 @@ export type Board = {
   boardVol24: number
 }
 
+/* DexScreener fallback: if GeckoTerminal rate-limits a visitor, rebuild the board from DexScreener for
+   the coins we already know (last board, or a seed list of Ink memecoins). */
+const DS_DEX: Record<string, string> = {
+  uniswap: 'Uniswap',
+  inkyswap: 'InkySwap',
+  calamari: 'Calamari',
+  velodrome: 'Velodrome',
+  reservoir: 'Reservoir',
+}
+
+function fromDexPairs(pairs: any[]): Coin[] {
+  return pairs
+    .filter((p) => p?.chainId === 'ink' && p.baseToken?.address)
+    .map((p) => {
+      const addr = String(p.baseToken.address).toLowerCase()
+      const v4 = (p.labels || []).includes('v4')
+      if (p.info?.imageUrl) logoCache.set(addr, p.info.imageUrl)
+      return {
+        token: addr,
+        pool: p.pairAddress,
+        symbol: String(p.baseToken.symbol || '?'),
+        name: String(p.baseToken.name || p.baseToken.symbol || ''),
+        image: p.info?.imageUrl ?? logoCache.get(addr) ?? null,
+        dex: (DS_DEX[p.dexId] || p.dexId) + (v4 ? ' v4' : ''),
+        dexId: p.dexId,
+        quote: p.quoteToken?.symbol === 'WETH' ? 'ETH' : String(p.quoteToken?.symbol || ''),
+        mcap: p.marketCap ?? p.fdv ?? null,
+        liq: p.liquidity?.usd ?? null,
+        vol24: Number(p.volume?.h24 || 0),
+        vol1h: Number(p.volume?.h1 || 0),
+        ch1h: p.priceChange?.h1 ?? null,
+        ch24: p.priceChange?.h24 ?? null,
+        created: Number(p.pairCreatedAt || 0),
+        priceUsd: Number(p.priceUsd || 0),
+        priceEth: Number(p.priceNative || 0) || null,
+        buys24: Number(p.txns?.h24?.buys || 0),
+        sells24: Number(p.txns?.h24?.sells || 0),
+      } as Coin
+    })
+}
+
+async function boardFromDex(prev?: Board): Promise<Board> {
+  const known = prev ? [...prev.fresh, ...prev.trending, ...prev.top].map((c) => c.token) : []
+  const tokens = [...new Set([...known, ...(INK_SEED as string[])])].slice(0, 90)
+  const chunks: string[][] = []
+  for (let i = 0; i < tokens.length; i += 30) chunks.push(tokens.slice(i, i + 30))
+  const res = await Promise.all(
+    chunks.map((c) => getJSON<any[]>(`https://api.dexscreener.com/tokens/v1/ink/${c.join(',')}`).catch(() => [])),
+  )
+  const coins = dedupe(fromDexPairs(res.flat()).filter((c) => isMeme(c.symbol, c.mcap)))
+  if (!coins.length) throw new Error('Ink board sources are not answering')
+  const hourAgo = Date.now() - 3600_000
+  const fresh = [...coins].sort((a, b) => b.created - a.created).slice(0, 20)
+  const trending = [...coins]
+    .filter((c) => c.vol1h > 0)
+    .sort((a, b) => b.vol1h - a.vol1h)
+    .slice(0, 20)
+  const top = [...coins].sort((a, b) => b.vol24 - a.vol24).slice(0, 40)
+  return {
+    fresh: prev?.fresh.length ? prev.fresh : fresh,
+    trending: trending.length ? trending : top.slice(0, 20),
+    top,
+    newLastHour: prev?.newLastHour ?? coins.filter((c) => c.created >= hourAgo).length,
+    newCapped: prev?.newCapped ?? false,
+    boardVol24: top.reduce((s, c) => s + c.vol24, 0),
+  }
+}
+
 async function fetchBoard(): Promise<Board> {
+  try {
+    return await fetchBoardGT()
+  } catch {
+    return boardFromDex(boardStore?.get().data)
+  }
+}
+
+async function fetchBoardGT(): Promise<Board> {
   const inc = 'include=base_token,dex'
   // four calls per 45 s keeps every visitor far under GeckoTerminal's public limit
   const prev = boardStore?.get().data

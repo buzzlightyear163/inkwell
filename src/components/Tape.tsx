@@ -20,6 +20,9 @@ export function Tape({ rows = 12 }: { rows?: number }) {
     if (list.length) first.current = false
   })
 
+  // no trades and the source is down: leave the section out instead of showing an empty table
+  if (!list.length && tape.error) return null
+
   const buys = list.filter((t) => t.kind === 'buy').reduce((a, t) => a + t.usd, 0)
   const sells = list.filter((t) => t.kind === 'sell').reduce((a, t) => a + t.usd, 0)
 
