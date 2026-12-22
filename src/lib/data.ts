@@ -418,6 +418,9 @@ async function boardFromDex(prev?: Board): Promise<Board> {
 }
 
 async function fetchBoard(): Promise<Board> {
+  // ?board=ds forces the fallback, for testing
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('board') === 'ds')
+    return boardFromDex(boardStore?.get().data)
   try {
     return await fetchBoardGT()
   } catch {
