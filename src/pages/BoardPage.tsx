@@ -64,7 +64,7 @@ export function BoardPage() {
       <header className="page-head">
         <h1>Ink board</h1>
         <p>
-          Every coin here trades on Ink right now. Data from GeckoTerminal and DexScreener, refreshed every 45 seconds.{' '}
+          Every coin here trades on Ink right now. Data from GeckoTerminal and DexScreener, refreshed every minute.{' '}
           {board.updated && <span className="muted">Updated {age(board.updated, now)} ago.</span>}
         </p>
       </header>

@@ -61,7 +61,9 @@ function createPoller<T>(fn: () => Promise<T>, ms: number, cacheKey?: string) {
     subscribe(cb: () => void) {
       subs.add(cb)
       if (!timer) {
-        tick(true)
+        // data cached from a visit seconds ago is still fresh: don't spend API calls on a quick reload
+        const fresh = state.updated && Date.now() - state.updated < ms * 0.8
+        if (!fresh) tick(true)
         timer = setInterval(() => tick(), ms)
       }
       return () => {
@@ -370,7 +372,7 @@ async function fetchBoard(): Promise<Board> {
   return { fresh, trending, top, newLastHour, newCapped, boardVol24 }
 }
 
-export const boardStore: ReturnType<typeof createPoller<Board>> = createPoller(fetchBoard, 45_000, 'inkwell.board.v1')
+export const boardStore: ReturnType<typeof createPoller<Board>> = createPoller(fetchBoard, 60_000, 'inkwell.board.v1')
 export const useBoard = () => usePoller(boardStore)
 
 /* --------------------------- Address checks ----------------------- */
@@ -413,11 +415,13 @@ let tapeTurn = 0
 async function fetchTape(): Promise<Trade[]> {
   // on a cold start the board may still be loading: wait for it instead of skipping a whole tick
   for (let i = 0; i < 20 && !boardStore.get().data; i++) await new Promise((r) => setTimeout(r, 400))
+  // let the board's own calls clear first, so the two never burst GeckoTerminal together
+  if (!tapeTrades.length) await new Promise((r) => setTimeout(r, 1500))
   const board = boardStore.get().data
   const pools = (board?.trending ?? []).slice(0, 4)
   if (!pools.length) return tapeTrades
   // first fill reads three pools at once, after that one pool per tick
-  const batch = tapeTrades.length ? [pools[tapeTurn++ % pools.length]] : pools.slice(0, 3)
+  const batch = tapeTrades.length ? [pools[tapeTurn++ % pools.length]] : pools.slice(0, 2)
   const results = await Promise.all(
     batch.map((c) =>
       getJSON(`${GT}/networks/ink/pools/${c.pool}/trades`)
@@ -459,7 +463,7 @@ async function fetchTape(): Promise<Trade[]> {
   return tapeTrades
 }
 
-export const tapeStore = createPoller(fetchTape, 15_000)
+export const tapeStore = createPoller(fetchTape, 20_000)
 export const useTape = () => usePoller(tapeStore)
 
 /* ------------------------------ $INKWELL on Solana ---------------- */
