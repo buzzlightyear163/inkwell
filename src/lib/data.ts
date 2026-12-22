@@ -411,6 +411,8 @@ let tapeTrades: Trade[] = []
 let tapeTurn = 0
 
 async function fetchTape(): Promise<Trade[]> {
+  // on a cold start the board may still be loading: wait for it instead of skipping a whole tick
+  for (let i = 0; i < 20 && !boardStore.get().data; i++) await new Promise((r) => setTimeout(r, 400))
   const board = boardStore.get().data
   const pools = (board?.trending ?? []).slice(0, 4)
   if (!pools.length) return tapeTrades
